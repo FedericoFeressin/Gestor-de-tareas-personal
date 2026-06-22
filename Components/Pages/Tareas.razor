@@ -1,0 +1,123 @@
+@page "/tareas"
+@rendermode InteractiveServer
+@implements IDisposable
+
+@inject TareasState State
+@inject NavigationManager Nav
+
+<PageTitle>Tareas</PageTitle>
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-start align-items-md-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Gestor de tareas</h1>
+        <TareasStats />
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <TareasFiltro Value="@filtro" ValueChanged="OnFiltroChanged" />
+        <a class="btn btn-success" href="/tareas/nueva">Nueva tarea</a>
+    </div>
+</div>
+
+<TareasLista Items="@filtered" OnToggle="Toggle" OnDeleteRequest="AskDelete" />
+
+<ConfirmModal IsOpen="@deleteModalOpen"
+              Title="Eliminar tarea"
+              ConfirmText="Eliminar"
+              IsBusy="@isDeleting"
+              OnCancel="CloseDelete"
+              OnConfirm="ConfirmDelete">
+    <p class="mb-0">
+        ¿Seguro que querés eliminar <strong>@(toDelete?.Titulo)</strong>?
+    </p>
+</ConfirmModal>
+
+@code {
+    private FiltroEstadoTareas filtro = FiltroEstadoTareas.Todas;
+    private List<Tarea> filtered = new();
+
+    private bool deleteModalOpen;
+    private bool isDeleting;
+    private Tarea? toDelete;
+
+    protected override void OnInitialized()
+    {
+        Recompute();
+        State.Changed += OnStateChanged;
+    }
+
+    private void OnStateChanged()
+    {
+        Recompute();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Recompute()
+    {
+        IEnumerable<Tarea> q = State.Tareas;
+        q = filtro switch
+        {
+            FiltroEstadoTareas.Pendientes => q.Where(t => !t.Completada),
+            FiltroEstadoTareas.Completadas => q.Where(t => t.Completada),
+            _ => q,
+        };
+        filtered = q
+            .OrderBy(t => t.Completada)
+            .ThenBy(t => t.FechaVencimiento is null)
+            .ThenBy(t => t.FechaVencimiento)
+            .ThenByDescending(t => t.Prioridad)
+            .ThenBy(t => t.Titulo)
+            .ToList();
+    }
+
+    private Task OnFiltroChanged(FiltroEstadoTareas v)
+    {
+        filtro = v;
+        Recompute();
+        return Task.CompletedTask;
+    }
+
+    private Task Toggle(int id)
+    {
+        State.ToggleCompletada(id);
+        return Task.CompletedTask;
+    }
+
+    private Task AskDelete(Tarea t)
+    {
+        toDelete = t;
+        deleteModalOpen = true;
+        return Task.CompletedTask;
+    }
+
+    private Task CloseDelete()
+    {
+        if (isDeleting) return Task.CompletedTask;
+        deleteModalOpen = false;
+        toDelete = null;
+        return Task.CompletedTask;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (toDelete is null) return;
+        isDeleting = true;
+        try
+        {
+            await Task.Delay(150);
+            State.Delete(toDelete.Id);
+        }
+        finally
+        {
+            isDeleting = false;
+            deleteModalOpen = false;
+            toDelete = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        State.Changed -= OnStateChanged;
+    }
+}
+

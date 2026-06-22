@@ -1,0 +1,85 @@
+@using System.Globalization
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th style="min-width: 220px;">Título</th>
+                <th class="d-none d-md-table-cell">Prioridad</th>
+                <th class="d-none d-md-table-cell">Vence</th>
+                <th>Estado</th>
+                <th class="text-end" style="min-width: 210px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-muted">
+                        No hay tareas para mostrar.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var t in Items)
+                {
+                    <tr class="@(t.Completada ? "table-success" : "")">
+                        <td>
+                            <div class="fw-semibold">@t.Titulo</div>
+                            <div class="small text-muted text-truncate" style="max-width: 520px;">
+                                @t.Descripcion
+                            </div>
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            <span class="@PrioridadBadge(t.Prioridad)">@t.Prioridad</span>
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            @FormatFecha(t.FechaVencimiento)
+                        </td>
+                        <td>
+                            <span class="badge @(t.Completada ? "text-bg-success" : "text-bg-warning")">
+                                @(t.Completada ? "Completada" : "Pendiente")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-success"
+                                        title="Marcar completada/pendiente"
+                                        @onclick="() => OnToggle.InvokeAsync(t.Id)">
+                                    Completar 
+                                </button>
+                                <a class="btn btn-sm btn-outline-primary" href="@($"/tareas/editar/{t.Id}")">
+                                    Editar
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => OnDeleteRequest.InvokeAsync(t)">
+                                    Eliminar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<Tarea> Items { get; set; } = Array.Empty<Tarea>();
+    [Parameter] public EventCallback<int> OnToggle { get; set; }
+    [Parameter] public EventCallback<Tarea> OnDeleteRequest { get; set; }
+
+    private static string FormatFecha(DateOnly? d)
+        => d is null ? "-" : d.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+    private static string PrioridadBadge(PrioridadTarea p) => p switch
+    {
+        PrioridadTarea.Alta => "badge text-bg-danger",
+        PrioridadTarea.Media => "badge text-bg-primary",
+        _ => "badge text-bg-secondary",
+    };
+}
+

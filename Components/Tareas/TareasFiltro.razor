@@ -1,0 +1,28 @@
+<div class="btn-group" role="group" aria-label="Filtro de tareas por estado">
+    <button type="button"
+            class="@BtnClass(FiltroEstadoTareas.Todas)"
+            @onclick="() => Set(FiltroEstadoTareas.Todas)">
+        Todas
+    </button>
+    <button type="button"
+            class="@BtnClass(FiltroEstadoTareas.Pendientes)"
+            @onclick="() => Set(FiltroEstadoTareas.Pendientes)">
+        Pendientes
+    </button>
+    <button type="button"
+            class="@BtnClass(FiltroEstadoTareas.Completadas)"
+            @onclick="() => Set(FiltroEstadoTareas.Completadas)">
+        Completadas
+    </button>
+</div>
+
+@code {
+    [Parameter] public FiltroEstadoTareas Value { get; set; } = FiltroEstadoTareas.Todas;
+    [Parameter] public EventCallback<FiltroEstadoTareas> ValueChanged { get; set; }
+
+    private string BtnClass(FiltroEstadoTareas v)
+        => v == Value ? "btn btn-primary" : "btn btn-outline-primary";
+
+    private Task Set(FiltroEstadoTareas v) => ValueChanged.InvokeAsync(v);
+}
+

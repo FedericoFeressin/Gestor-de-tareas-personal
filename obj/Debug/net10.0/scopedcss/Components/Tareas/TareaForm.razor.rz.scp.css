@@ -1,0 +1,41 @@
+.contenedor-main[b-rww5kyamgx] {
+    align-items: center;
+}
+
+.Contenedor-titulo[b-rww5kyamgx] {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.contenedor-prioridad[b-rww5kyamgx] {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-descripcion[b-rww5kyamgx] {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-fechas[b-rww5kyamgx] {
+    margin-top: 1rem;
+}
+
+.contenedor-fechas .form-label[b-rww5kyamgx] {
+    margin-bottom: 0.5rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-fechas .form-control[b-rww5kyamgx] {
+    border-radius: 0.25rem;
+    border: 1px solid #ced4da;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+}

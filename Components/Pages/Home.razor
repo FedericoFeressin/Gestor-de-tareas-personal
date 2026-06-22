@@ -1,0 +1,19 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@inject NavigationManager Nav
+
+<PageTitle>Home</PageTitle>
+
+<div class="p-3 p-md-4 bg-body-tertiary rounded-3 border">
+    <div class="container-fluid py-1">
+        <h1 class="h3">Gestor de tareas personal</h1>
+        <p class="mb-3 text-muted">
+            Mini proyecto: CRUD completo, validación y estado reactivo.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" href="/tareas">Ir a tareas</a>
+            <a class="btn btn-outline-success" href="/tareas/nueva">Crear nueva</a>
+        </div>
+    </div>
+</div>

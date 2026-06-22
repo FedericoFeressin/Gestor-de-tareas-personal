@@ -1,0 +1,41 @@
+.contenedor-main {
+    align-items: center;
+}
+
+.Contenedor-titulo {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.contenedor-prioridad {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-descripcion {
+    margin-top: 1rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-fechas {
+    margin-top: 1rem;
+}
+
+.contenedor-fechas .form-label {
+    margin-bottom: 0.5rem;
+    color:black;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.contenedor-fechas .form-control {
+    border-radius: 0.25rem;
+    border: 1px solid #ced4da;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+}

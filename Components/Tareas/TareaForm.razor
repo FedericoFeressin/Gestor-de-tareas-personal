@@ -1,0 +1,80 @@
+<EditForm EditContext="_editContext" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="contenedor-main">
+        <div class="Contenedor-titulo">
+            <label class="form-label">Título</label>
+            <InputText class="form-control" @bind-Value="Model.Titulo" />
+            <ValidationMessage For="() => Model.Titulo" />
+        </div>
+
+        <div class="contenedor-prioridad">
+            <label class="form-label">Prioridad</label>
+            <InputSelect class="form-select" @bind-Value="Model.Prioridad">
+                @foreach (var p in Enum.GetValues<PrioridadTarea>())
+                {
+                    <option value="@p">@p</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="() => Model.Prioridad" />
+        </div>
+
+        <div class="contenedor-descripcion">
+            <label class="form-label">Descripción</label>
+            <InputTextArea class="form-control" rows="3" @bind-Value="Model.Descripcion" />
+            <ValidationMessage For="() => Model.Descripcion" />
+        </div>
+
+        <div class="contenedor-fechas">
+            <label class="form-label">Fecha de vencimiento</label>
+            <InputDate class="form-control" @bind-Value="Model.FechaVencimiento" />
+            <ValidationMessage For="() => Model.FechaVencimiento" />
+        </div>
+
+        <div class="col-12">
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="submit" class="btn btn-success" disabled="@IsBusy">
+                    @SubmitText
+                </button>
+                <button type="button" class="btn btn-danger" @onclick="OnCancelClick" disabled="@IsBusy">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    // propiedad privada 
+    private EditContext? _editContext;
+
+    //parametro para editar tarea 
+    [Parameter, EditorRequired] public Tarea Model { get; set; } = default!;
+    //parametro para guardar tarea
+    [Parameter] public string SubmitText { get; set; } = "Guardar";
+
+    //parametro booleano 
+    [Parameter] public bool IsBusy { get; set; }
+
+    //parametro para validar la tarea
+    [Parameter] public EventCallback OnValidSubmit { get; set; }
+
+    //parametro para cancelar la tarea
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    //metodo para validar la tarea
+    protected override void OnParametersSet()
+    {
+        _editContext ??= new EditContext(Model);
+        if (!ReferenceEquals(_editContext.Model, Model))
+            _editContext = new EditContext(Model);
+    }
+
+    //metodo para guardar la tarea
+    private Task HandleValidSubmit() => OnValidSubmit.InvokeAsync();
+
+    //metodo para cancelar la tarea
+    private Task OnCancelClick() => OnCancel.InvokeAsync();
+}
+

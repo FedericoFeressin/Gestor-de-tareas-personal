@@ -1,0 +1,30 @@
+@implements IDisposable
+@inject TareasState State
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="badge text-bg-dark">Total: @stats.total</span>
+    <span class="badge text-bg-success">Completadas: @stats.completadas</span>
+    <span class="badge text-bg-warning">Pendientes: @stats.pendientes</span>
+</div>
+
+@code {
+    private (int total, int completadas, int pendientes) stats;
+
+    protected override void OnInitialized()
+    {
+        stats = State.GetStats();
+        State.Changed += OnStateChanged;
+    }
+
+    private void OnStateChanged()
+    {
+        stats = State.GetStats();
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        State.Changed -= OnStateChanged;
+    }
+}
+

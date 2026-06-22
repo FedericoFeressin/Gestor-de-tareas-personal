@@ -1,0 +1,89 @@
+@page "/tareas/editar/{Id:int}"
+@rendermode InteractiveServer
+
+@inject TareasState State
+@inject NavigationManager Nav
+
+<PageTitle>Editar tarea</PageTitle>
+
+@if (notFound)
+{
+    <div class="alert alert-warning">
+        No se encontró la tarea solicitada.
+    </div>
+    <a class="btn btn-outline-secondary" href="/tareas">Volver</a>
+}
+else if (model is null)
+{
+    <p><em>Cargando...</em></p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 m-0">Editar tarea</h1>
+            <div class="text-muted small">Id: @Id</div>
+        </div>
+        <a class="btn btn-outline-secondary" href="/tareas">Volver</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <TareaForm Model="@model" SubmitText="Guardar cambios" IsBusy="@isBusy" OnValidSubmit="Save" OnCancel="Cancel" />
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Tarea? model;
+    private bool notFound;
+    private bool isBusy;
+
+    protected override void OnParametersSet()
+    {
+        var existing = State.GetById(Id);
+        if (existing is null)
+        {
+            notFound = true;
+            model = null;
+            return;
+        }
+
+        notFound = false;
+        model = new Tarea
+        {
+            Id = existing.Id,
+            Titulo = existing.Titulo,
+            Descripcion = existing.Descripcion,
+            Prioridad = existing.Prioridad,
+            FechaVencimiento = existing.FechaVencimiento,
+            Completada = existing.Completada,
+            CreadaEnUtc = existing.CreadaEnUtc,
+        };
+    }
+
+    private Task Cancel()
+    {
+        Nav.NavigateTo("/tareas");
+        return Task.CompletedTask;
+    }
+
+    private async Task Save()
+    {
+        if (model is null) return;
+        isBusy = true;
+        try
+        {
+            await Task.Delay(120);
+            State.Update(Id, model);
+            Nav.NavigateTo("/tareas");
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}
+
